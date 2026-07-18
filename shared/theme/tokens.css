@@ -1,0 +1,141 @@
+/**
+ * StarsHub Design Tokens — единственный источник цвета/радиусов в рантайме.
+ *
+ * Архитектура (DS §1): три слоя.
+ *  1. PLATFORM  — значения по умолчанию = витринная тема «StarsHub Night».
+ *                 В проде поверх них пишутся живые themeParams Telegram
+ *                 (shared/theme/telegram-sync.ts вызывает setProperty на :root).
+ *  2. SEMANTIC  — компоненты ссылаются только на эти имена через Tailwind.
+ *  3. BRAND     — Star Gold и статусы: наши пигменты, стабильные в любой теме,
+ *                 с калибровкой light/dark через [data-scheme].
+ *
+ * Hex внутри компонентов запрещён (ADR-5).
+ */
+
+:root {
+  /* ---------- PLATFORM (default: StarsHub Night, UI Spec §0) ---------- */
+  --bg-base: #0b0e14;
+  --bg-secondary: #10141d;
+  --surface-base: #151a26;
+  --separator: rgb(255 255 255 / 0.08);
+
+  --text-primary: rgb(242 245 250 / 0.92);
+  --text-loud: #f2f5fa;            /* заголовки и суммы — 100% (DS §21) */
+  --text-secondary: #9aa4b8;
+  --text-hint: #5e6878;
+  --text-link: #4d94ff;
+
+  --accent: #2f7df6;
+  --on-accent: #ffffff;
+  --destructive: #f0655f;
+
+  /* ---------- BRAND: Star Gold (dark-калибровка по умолчанию) ---------- */
+  --star: #f2b824;
+  --star-deep: #d99c12;
+  --star-subtle: rgb(242 184 36 / 0.16);
+
+  /* ---------- STATUS (DS §17, dark) ---------- */
+  --success: #34c77b;
+  --warning: #e89623;
+  --error: #f0655f;
+  --success-subtle: rgb(52 199 123 / 0.12);
+  --warning-subtle: rgb(232 150 35 / 0.12);
+  --error-subtle: rgb(240 101 95 / 0.12);
+
+  /* ---------- ELEVATION (dark: осветление вместо теней, DS §5/§21) ---------- */
+  --elev-1-overlay: rgb(255 255 255 / 0);      /* dark elev.1 = бордер, не свет */
+  --elev-2-overlay: rgb(255 255 255 / 0.06);
+  --elev-3-overlay: rgb(255 255 255 / 0.10);
+  --shadow-card: none;
+  --shadow-overlay: none;
+  --dim-overlay: rgb(0 0 0 / 0.64);
+
+  /* ---------- RADIUS (DS §4) ---------- */
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+  --radius-xl: 20px;
+
+  /* ---------- MOTION (Motion Spec §1; JS-зеркало в motion/tokens.ts) ---------- */
+  --dur-instant: 80ms;
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-gentle: 320ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* Светлая калибровка brand/status (DS §1.3, §17). Платформенный слой
+   в светлых темах приходит из themeParams и перекрывает Night сам. */
+[data-scheme='light'] {
+  --star: #e8a317;
+  --star-deep: #b87d0e;
+  --star-subtle: rgb(232 163 23 / 0.12);
+  --success: #1f9d55;
+  --warning: #c77700;
+  --error: #d63a3a;
+  --success-subtle: rgb(31 157 85 / 0.12);
+  --warning-subtle: rgb(199 119 0 / 0.12);
+  --error-subtle: rgb(214 58 58 / 0.12);
+  --elev-2-overlay: rgb(0 0 0 / 0);
+  --elev-3-overlay: rgb(0 0 0 / 0);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.05);
+  --shadow-overlay: 0 8px 32px rgb(0 0 0 / 0.16);
+  --dim-overlay: rgb(0 0 0 / 0.4);
+}
+
+/* Смена темы на лету — единый кроссфейд (Motion §16.8) */
+.theme-transitioning,
+.theme-transitioning * {
+  transition:
+    background-color var(--dur-base) var(--ease-in-out),
+    border-color var(--dur-base) var(--ease-in-out),
+    color var(--dur-base) var(--ease-in-out);
+}
+
+/* ---------- Типографские утилиты (DS §2) ---------- */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* ---------- Общий шиммер-фронт скелетонов (Motion §8) ----------
+   Один keyframe на всё приложение: все скелетоны синфазны, т.к.
+   animation-delay отрицательным сдвигом привязан к document timeline. */
+@keyframes ds-shimmer {
+  0%   { transform: translateX(-100%); }
+  70%, 100% { transform: translateX(220%); }
+}
+
+/* ---------- Пульс-дыхание (Motion §7): 0.6↔1, 1800ms ---------- */
+@keyframes ds-breath {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* ---------- Shake отвергнутого ввода (Motion §15.4) ---------- */
+@keyframes ds-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  80% { transform: translateX(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-transitioning,
+  .theme-transitioning * { transition: none; }
+}
+
+/* ---------- ALPHA-токены (Tailwind v3 не даёт /alpha на var-цветах) ---------- */
+:root {
+  --fg-a04: color-mix(in srgb, var(--text-loud) 4%, transparent);
+  --fg-a08: color-mix(in srgb, var(--text-loud) 8%, transparent);
+  --fg-a16: color-mix(in srgb, var(--text-loud) 16%, transparent);
+  --accent-a12: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-a20: color-mix(in srgb, var(--accent) 20%, transparent);
+  --accent-a30: color-mix(in srgb, var(--accent) 30%, transparent);
+  --accent-a60: color-mix(in srgb, var(--accent) 60%, transparent);
+  --hint-a40: color-mix(in srgb, var(--text-hint) 40%, transparent);
+  --bg-base-a92: color-mix(in srgb, var(--bg-base) 92%, transparent);
+}

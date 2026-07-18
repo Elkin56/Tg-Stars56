@@ -1,0 +1,28 @@
+@import '../shared/theme/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    /* Системный стек (DS §2): личность несут цифры, не гарнитура */
+    font-family:
+      -apple-system, BlinkMacSystemFont, 'SF Pro Text', Roboto, 'Segoe UI',
+      system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  body {
+    min-height: 100dvh;
+  }
+  /* Ландшафт/desktop: колонна по центру, фон secondary по краям (DS §20) */
+  @media (min-width: 480px) {
+    body {
+      background: var(--bg-secondary);
+    }
+    body > * {
+      background: var(--bg-base);
+    }
+  }
+}
